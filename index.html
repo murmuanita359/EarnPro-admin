@@ -232,7 +232,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let allUsers = [], allTasks = [], allWithdrawals = [], unsubs = [];
+    let allUsers = [], allTasks = [], allWithdrawals = [], allDeposits = [], unsubs = [];
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -312,6 +312,10 @@
         renderOverview();
         renderWithdrawals();
       }));
+      unsubs.push(onSnapshot(collection(db, "transactions"), (snap) => {
+        allDeposits = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => t.category === "ADD_FUNDS");
+        renderWithdrawals();
+      }));
       unsubs.push(onSnapshot(doc(db, "appConfig", "settings"), (snap) => {
         if (snap.exists()) {
           const c = snap.data();
@@ -375,7 +379,7 @@
             </div>
           </div>
           <div class="row">
-            <button class="btn btn-sm btn-green" onclick="giveBonus('${u.id}')">+100 Coins Bonus</button>
+            <button class="btn btn-sm btn-green" onclick="giveBonus('${u.id}')">+ Add ₹ / Coins</button>
             <button class="btn btn-sm ${u.isBlocked ? 'btn-outline' : 'btn-red'}" onclick="toggleBlock('${u.id}', ${!!u.isBlocked})">${u.isBlocked ? 'Unblock' : 'Block User'}</button>
           </div>
         </div>
@@ -388,8 +392,12 @@
     };
 
     window.giveBonus = async (uid) => {
-      await updateDoc(doc(db, "users", uid), { coinBalance: increment(100), walletBalance: increment(1), totalEarnings: increment(1), updatedAt: serverTimestamp() });
-      showToast("+100 Coins (₹1) added to user!");
+      const amtStr = prompt("Enter amount in ₹ to add (e.g. 10 = 1000 Coins, 100 = 10000 Coins):", "10");
+      const amt = Number(amtStr);
+      if (!amt || amt <= 0) return;
+      const coins = Math.round(amt * 100);
+      await updateDoc(doc(db, "users", uid), { coinBalance: increment(coins), walletBalance: increment(amt), totalEarnings: increment(amt), updatedAt: serverTimestamp() });
+      showToast(`+₹${amt} (+${coins} Coins) added to user!`);
     };
 
     document.getElementById("taskForm").onsubmit = async (e) => {
@@ -415,9 +423,12 @@
 
     document.getElementById("seedTasksBtn").onclick = async () => {
       const samples = [
-        { title: "UPI & Shopping Preference Survey", description: "Answer 2 quick questions to earn 500 Coins (₹5).", type: "SURVEY", rewardAmount: 5, rewardCoins: 500, surveyQuestions: ["Which UPI app do you use most (PhonePe, GPay, Paytm)?", "How often do you shop online every month?"], isActive: true },
-        { title: "General Knowledge Mini Quiz", description: "Quick India GK check for 300 Coins (₹3).", type: "QUIZ", rewardAmount: 3, rewardCoins: 300, surveyQuestions: ["What is the capital of India?", "How many Coins equal ₹1 in EarnPro?"], isActive: true },
-        { title: "App Feedback Survey", description: "Share 1 suggestion to improve EarnPro and get 200 Coins (₹2).", type: "SURVEY", rewardAmount: 2, rewardCoins: 200, surveyQuestions: ["What feature do you like most in EarnPro?"], isActive: true }
+        { title: "India GK & EarnPro Quiz", description: "Answer both MCQ questions correctly to earn 300 Coins (₹3). Wrong answers give 0 Coins!", type: "QUIZ", rewardAmount: 3, rewardCoins: 300, quizQuestions: [
+          { question: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], correctIndex: 1 },
+          { question: "How many Coins equal ₹1 in EarnPro?", options: ["10 Coins", "50 Coins", "100 Coins", "500 Coins"], correctIndex: 2 }
+        ], isActive: true },
+        { title: "UPI & Shopping Preference Survey", description: "Write genuine answers (min 2 real words) to earn 500 Coins (₹5).", type: "SURVEY", rewardAmount: 5, rewardCoins: 500, surveyQuestions: ["Which UPI app do you prefer and why?", "What do you buy most often online?"], isActive: true },
+        { title: "App Feedback Survey", description: "Share a real suggestion to improve EarnPro for 200 Coins (₹2).", type: "SURVEY", rewardAmount: 2, rewardCoins: 200, surveyQuestions: ["Which feature do you like most in EarnPro and why?"], isActive: true }
       ];
       for (const s of samples) {
         await addDoc(collection(db, "tasks"), { ...s, createdAt: serverTimestamp() });
@@ -453,8 +464,19 @@
 
     function renderWithdrawals() {
       const el = document.getElementById("withdrawalsList");
-      if (!allWithdrawals.length) { el.innerHTML = "<div class='card muted'>No withdrawal requests yet.</div>"; return; }
-      el.innerHTML = allWithdrawals.map(w => {
+      const depHtml = allDeposits.map(d => {
+        const damt = Number(d.amount || 0).toFixed(2);
+        const dbadge = d.status === "PAID" ? "pill-green" : (d.status === "REJECTED" ? "pill-red" : "pill-gold");
+        return `<div class="card" style="border-left:4px solid var(--green);">
+          <div class="row" style="margin-bottom:8px;">
+            <div><span class="pill pill-blue">ADD FUNDS</span> <strong>${esc(d.userName || "User")}</strong> <span class="muted">(${esc(d.uniqueUserId || "")})</span><br/><span class="muted">UTR: <b>${esc(d.utrReference || d.title || "")}</b></span></div>
+            <div style="text-align:right;"><strong style="font-size:17px;color:var(--green-dark);">+₹${damt}</strong><br/><span class="pill ${dbadge}">${esc(d.status || "PENDING")}</span></div>
+          </div>
+          ${d.status === "PENDING" ? `<div class="row"><button class="btn btn-sm btn-green" onclick="approveDeposit('${d.id}','${d.uid}',${damt})">✓ Approve & Credit ₹${damt}</button><button class="btn btn-sm btn-red" onclick="rejectDeposit('${d.id}')">✕ Reject</button></div>` : ""}
+        </div>`;
+      }).join("");
+      if (!allWithdrawals.length && !allDeposits.length) { el.innerHTML = "<div class='card muted'>No withdrawal or add-funds requests yet.</div>"; return; }
+      el.innerHTML = depHtml + allWithdrawals.map(w => {
         const upi = w.payoutDetails?.upiId || "";
         const amt = Number(w.amount || 0).toFixed(2);
         const upiLink = upi ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(w.userName || "EarnProUser")}&am=${amt}&cu=INR&tn=${encodeURIComponent("EarnPro Payout " + (w.withdrawalId || w.id))}` : "";
@@ -474,8 +496,8 @@
             ${w.status === "PENDING" ? `
               <div class="row">
                 ${upiLink ? `<a href="${upiLink}" class="btn btn-sm btn-purple">📱 Pay via PhonePe / UPI</a>` : ""}
-                <button class="btn btn-sm btn-green" onclick="approveWithdrawal('${w.id}','${w.uid}',${amt})">✓ Mark Paid (UTR)</button>
-                <button class="btn btn-sm btn-red" onclick="rejectWithdrawal('${w.id}','${w.uid}',${amt})">✕ Reject & Refund</button>
+                <button class="btn btn-sm btn-green" onclick="approveWithdrawal('${w.id}','${w.uid}',${amt},'${w.txnId || ''}')">✓ Mark Paid (UTR)</button>
+                <button class="btn btn-sm btn-red" onclick="rejectWithdrawal('${w.id}','${w.uid}',${amt},'${w.txnId || ''}')">✕ Reject & Refund</button>
               </div>
             ` : `<div class="muted">Ref/Note: ${esc(w.payoutReference || w.adminNote || "-")}</div>`}
           </div>
@@ -483,24 +505,40 @@
       }).join("");
     }
 
-    window.approveWithdrawal = async (wId, uid, amt) => {
+    window.approveWithdrawal = async (wId, uid, amt, txnId) => {
       const utr = prompt("Enter PhonePe / UPI UTR Transaction ID:");
       if (!utr) return;
       await runTransaction(db, async (tx) => {
         tx.update(doc(db, "withdrawals", wId), { status: "PAID", payoutReference: utr, updatedAt: serverTimestamp() });
-        tx.update(doc(db, "users", uid), { pendingWithdrawals: increment(-amt), totalWithdrawn: increment(amt), updatedAt: serverTimestamp() });
+        if (txnId) tx.update(doc(db, "transactions", txnId), { status: "PAID" });
+        tx.update(doc(db, "users", uid), { pendingRewards: increment(-amt), totalWithdrawn: increment(amt), updatedAt: serverTimestamp() });
       });
       showToast("Withdrawal marked PAID!");
     };
 
-    window.rejectWithdrawal = async (wId, uid, amt) => {
+    window.rejectWithdrawal = async (wId, uid, amt, txnId) => {
       const reason = prompt("Rejection reason:") || "Rejected by admin";
       const coins = Math.round(amt * 100);
       await runTransaction(db, async (tx) => {
         tx.update(doc(db, "withdrawals", wId), { status: "REJECTED", adminNote: reason, updatedAt: serverTimestamp() });
-        tx.update(doc(db, "users", uid), { pendingWithdrawals: increment(-amt), walletBalance: increment(amt), coinBalance: increment(coins), updatedAt: serverTimestamp() });
+        if (txnId) tx.update(doc(db, "transactions", txnId), { status: "REJECTED" });
+        tx.update(doc(db, "users", uid), { pendingRewards: increment(-amt), walletBalance: increment(amt), coinBalance: increment(coins), updatedAt: serverTimestamp() });
       });
       showToast("Withdrawal rejected & Coins refunded!");
+    };
+
+    window.approveDeposit = async (txnId, uid, amt) => {
+      const coins = Math.round(amt * 100);
+      await runTransaction(db, async (tx) => {
+        tx.update(doc(db, "transactions", txnId), { status: "PAID" });
+        tx.update(doc(db, "users", uid), { walletBalance: increment(amt), coinBalance: increment(coins), updatedAt: serverTimestamp() });
+      });
+      showToast(`Add Funds ₹${amt} approved!`);
+    };
+
+    window.rejectDeposit = async (txnId) => {
+      await updateDoc(doc(db, "transactions", txnId), { status: "REJECTED" });
+      showToast("Add Funds request rejected.");
     };
 
     document.getElementById("configForm").onsubmit = async (e) => {
