@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>EarnPro Admin Panel</title>
+  <style>
+    :root {
+      --navy: #0B1E3D;
+      --navy2: #16376B;
+      --green: #10B981;
+      --green-dark: #059669;
+      --gold: #F59E0B;
+      --purple: #5F259F;
+      --red: #EF4444;
+      --bg: #F3F6FB;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 76px; }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy2));
+      color: #fff; padding: 16px; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 16px rgba(11,30,61,.18);
+    }
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+    .brand span { color: #34D399; }
+    .badge-live { background: rgba(16,185,129,.2); border: 1px solid #34D399; color: #A7F3D0; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; margin-left: 8px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity .15s, transform .1s; text-decoration: none;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media(min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border-radius: 16px; padding: 14px; border: 1px solid var(--border); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--green-dark); font-weight: 600; margin-top: 2px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px; z-index: 60;
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; border-radius: 10px;
+    }
+    .nav-item.active { color: var(--navy); background: #EFF6FF; }
+    .nav-icon { font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 14px; background: #fff; color: var(--text);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .pill-green { background: #D1FAE5; color: #065F46; }
+    .pill-gold { background: #FEF3C7; color: #92400E; }
+    .pill-red { background: #FEE2E2; color: #991B1B; }
+    .pill-blue { background: #DBEAFE; color: #1E40AF; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, var(--navy), var(--navy2)); }
+    .login-box { background: #fff; border-radius: 20px; padding: 26px; width: 100%; max-width: 390px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 700; z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,.22); display: none; max-width: 92vw; text-align: center;
+    }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-box">
+      <div style="font-size:24px;font-weight:800;color:var(--navy);margin-bottom:4px;">Earn<span style="color:var(--green)">Pro</span> Admin</div>
+      <p class="muted" style="margin-bottom:18px;">Sign in with your authorized Admin account (<b>murmuanita359@gmail.com</b>)</p>
+      <div id="loginErr" class="pill pill-red hidden" style="margin-bottom:12px;display:block;border-radius:10px;padding:8px 10px;"></div>
+      <button id="googleLoginBtn" class="btn btn-green" style="width:100%;padding:13px;font-size:14px;margin-bottom:14px;">
+        🔐 Sign in with Google (1-Tap)
+      </button>
+      <div class="divider"></div>
+      <form id="emailLoginForm">
+        <div class="field"><label>Admin Email</label><input id="loginEmail" type="email" value="murmuanita359@gmail.com" required /></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="Enter password" required /></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;">Sign in with Email</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;">
+        <div class="brand">Earn<span>Pro</span> Admin</div>
+        <span class="badge-live">LIVE</span>
+      </div>
+      <button id="logoutBtn" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;">Logout</button>
+    </header>
+
+    <main class="container">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Total Users</div><div class="kpi-val" id="kpiUsers">0</div><div class="kpi-sub">Registered</div></div>
+          <div class="kpi"><div class="kpi-label">Total Wallet</div><div class="kpi-val" id="kpiWallet">₹0</div><div class="kpi-sub" id="kpiCoins">0 Coins</div></div>
+          <div class="kpi"><div class="kpi-label">Pending Payouts</div><div class="kpi-val" id="kpiPending">0</div><div class="kpi-sub" id="kpiPendingAmt">₹0 waiting</div></div>
+          <div class="kpi"><div class="kpi-label">Active Tasks</div><div class="kpi-val" id="kpiTasks">0</div><div class="kpi-sub">Live in App</div></div>
+        </div>
+        <div class="card">
+          <div class="row" style="margin-bottom:10px;">
+            <div><h3 style="font-size:16px;color:var(--navy);">Quick Actions</h3><p class="muted">Seed starter surveys & quizzes in 1 tap so users see tasks immediately.</p></div>
+          </div>
+          <div class="row">
+            <button id="seedTasksBtn" class="btn btn-green">⚡ Add 3 Sample Tasks/Surveys</button>
+            <button onclick="switchTab('withdrawals')" class="btn btn-purple">💸 Review Payouts</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;color:var(--navy);margin-bottom:10px;">Recent Users</h3>
+          <div id="recentUsersList" class="muted">Loading...</div>
+        </div>
+      </section>
+
+      <!-- USERS TAB -->
+      <section id="tab-users" class="hidden">
+        <div class="card">
+          <input id="userSearch" type="text" placeholder="Search by name, email, or EP-ID..." style="width:100%;padding:11px;border:1.5px solid var(--border);border-radius:10px;font-size:14px;" />
+        </div>
+        <div id="usersList"></div>
+      </section>
+
+      <!-- TASKS TAB -->
+      <section id="tab-tasks" class="hidden">
+        <div class="card">
+          <h3 style="font-size:16px;color:var(--navy);margin-bottom:12px;">Create New Task / Survey / Quiz</h3>
+          <form id="taskForm">
+            <div class="field"><label>Title</label><input id="tTitle" required placeholder="e.g. Daily Shopping Preference Survey" /></div>
+            <div class="field"><label>Description</label><input id="tDesc" required placeholder="Answer 2 quick questions to earn Coins" /></div>
+            <div class="row">
+              <div class="field" style="flex:1;min-width:130px;">
+                <label>Type</label>
+                <select id="tType">
+                  <option value="SURVEY">SURVEY</option>
+                  <option value="QUIZ">QUIZ</option>
+                  <option value="OFFER">OFFER / LINK</option>
+                </select>
+              </div>
+              <div class="field" style="flex:1;min-width:130px;">
+                <label>Reward (INR ₹)</label>
+                <input id="tReward" type="number" step="0.5" min="0.5" value="5" required />
+              </div>
+            </div>
+            <div class="field"><label>Survey Questions (1 per line, optional)</label><textarea id="tQuestions" rows="3" placeholder="Which UPI app do you use most?&#10;How often do you shop online?"></textarea></div>
+            <div class="field"><label>Action URL (optional, for Offer tasks)</label><input id="tUrl" placeholder="https://..." /></div>
+            <button class="btn btn-green" type="submit" style="width:100%;padding:12px;">+ Publish Task Live to App</button>
+          </form>
+        </div>
+        <div id="tasksList"></div>
+      </section>
+
+      <!-- WITHDRAWALS TAB -->
+      <section id="tab-withdrawals" class="hidden">
+        <div class="card" style="background:#F5F3FF;border-color:#DDD6FE;">
+          <strong style="color:var(--purple);font-size:14px;">1-Tap PhonePe / UPI Payouts</strong>
+          <p class="muted" style="margin-top:4px;">Tap <b>Pay via PhonePe / UPI</b> to open your UPI app with exact amount & ID pre-filled, then tap <b>Mark Paid</b> and paste the UTR number.</p>
+        </div>
+        <div id="withdrawalsList"></div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="tab-config" class="hidden">
+        <div class="card">
+          <h3 style="font-size:16px;color:var(--navy);margin-bottom:12px;">App Economy Settings</h3>
+          <form id="configForm">
+            <div class="field"><label>Coins per ₹1 (default 100)</label><input id="cCoinsPerRupee" type="number" value="100" required /></div>
+            <div class="field"><label>Minimum Withdrawal (₹)</label><input id="cMinWithdraw" type="number" value="100" required /></div>
+            <div class="field"><label>Watch Ad Reward (Coins)</label><input id="cAdCoins" type="number" value="200" required /></div>
+            <div class="field"><label>Referral Bonus (Coins)</label><input id="cRefCoins" type="number" value="2500" required /></div>
+            <div class="field"><label>Daily Ad Limit</label><input id="cAdLimit" type="number" value="10" required /></div>
+            <button class="btn btn-primary" type="submit" style="width:100%;padding:12px;">Save Settings</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')"><span class="nav-icon">📊</span>Home</button>
+      <button class="nav-item" data-tab="users" onclick="switchTab('users')"><span class="nav-icon">👥</span>Users</button>
+      <button class="nav-item" data-tab="tasks" onclick="switchTab('tasks')"><span class="nav-icon">✅</span>Tasks</button>
+      <button class="nav-item" data-tab="withdrawals" onclick="switchTab('withdrawals')"><span class="nav-icon">💸</span>Payouts</button>
+      <button class="nav-item" data-tab="config" onclick="switchTab('config')"><span class="nav-icon">⚙️</span>Settings</button>
+    </nav>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAsWAm0Z8ZAQreHvhzYI4QRO5RSAQjPG0",
+      authDomain: "earn-90e25.firebaseapp.com",
+      projectId: "earn-90e25",
+      storageBucket: "earn-90e25.firebasestorage.app",
+      messagingSenderId: "502131985649",
+      appId: "1:502131985649:web:b07d7a3138612f1273ed50",
+      measurementId: "G-YKX02MX7MZ"
+    };
+
+    const ADMIN_EMAILS = ["murmuanita359@gmail.com"];
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allUsers = [], allTasks = [], allWithdrawals = [], unsubs = [];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.style.display = "none", 3500);
+    }
+
+    window.switchTab = function(name) {
+      ["overview","users","tasks","withdrawals","config"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === name);
+      });
+    };
+
+    function showLoginError(msg) {
+      const el = document.getElementById("loginErr");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    document.getElementById("googleLoginBtn").onclick = async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        showLoginError(e.message || "Google sign-in failed");
+      }
+    };
+
+    document.getElementById("emailLoginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPass").value);
+      } catch (err) {
+        showLoginError(err.message || "Invalid email or password");
+      }
+    };
+
+    document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      unsubs.forEach(fn => fn());
+      unsubs = [];
+      if (!user) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        return;
+      }
+      const token = await user.getIdTokenResult();
+      const allowed = token.claims.admin === true || ADMIN_EMAILS.includes((user.email || "").toLowerCase());
+      if (!allowed) {
+        await signOut(auth);
+        showLoginError("Access denied. Please sign in with murmuanita359@gmail.com");
+        return;
+      }
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      startListeners();
+    });
+
+    function startListeners() {
+      unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOverview();
+        renderUsers();
+      }));
+      unsubs.push(onSnapshot(collection(db, "tasks"), (snap) => {
+        allTasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOverview();
+        renderTasks();
+      }));
+      unsubs.push(onSnapshot(collection(db, "withdrawals"), (snap) => {
+        allWithdrawals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOverview();
+        renderWithdrawals();
+      }));
+      unsubs.push(onSnapshot(doc(db, "appConfig", "settings"), (snap) => {
+        if (snap.exists()) {
+          const c = snap.data();
+          document.getElementById("cCoinsPerRupee").value = c.coinsPerRupee ?? 100;
+          document.getElementById("cMinWithdraw").value = c.minWithdrawalAmount ?? 100;
+          document.getElementById("cAdCoins").value = c.adRewardCoins ?? 200;
+          document.getElementById("cRefCoins").value = c.referralRewardCoins ?? 2500;
+          document.getElementById("cAdLimit").value = c.dailyAdLimit ?? 10;
+        }
+      }));
+    }
+
+    function renderOverview() {
+      document.getElementById("kpiUsers").textContent = allUsers.length;
+      const totalInr = allUsers.reduce((s, u) => s + Number(u.walletBalance || 0), 0);
+      const totalCoins = allUsers.reduce((s, u) => s + Number(u.coinBalance || 0), 0);
+      document.getElementById("kpiWallet").textContent = "₹" + totalInr.toFixed(2);
+      document.getElementById("kpiCoins").textContent = Math.round(totalCoins) + " Coins";
+      const pending = allWithdrawals.filter(w => w.status === "PENDING");
+      const pendingAmt = pending.reduce((s, w) => s + Number(w.amount || 0), 0);
+      document.getElementById("kpiPending").textContent = pending.length;
+      document.getElementById("kpiPendingAmt").textContent = "₹" + pendingAmt.toFixed(0) + " waiting";
+      document.getElementById("kpiTasks").textContent = allTasks.filter(t => t.isActive !== false).length;
+
+      const list = document.getElementById("recentUsersList");
+      if (!allUsers.length) { list.innerHTML = "<p class='muted'>No users yet.</p>"; return; }
+      list.innerHTML = allUsers.slice(0, 5).map(u => `
+        <div class="row" style="padding:8px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <strong>${esc(u.name || "User")}</strong> <span class="muted">(${esc(u.uniqueUserId || u.id.slice(0,6))})</span><br/>
+            <span class="muted">${esc(u.email || "")}</span>
+          </div>
+          <div style="text-align:right;">
+            <span class="pill pill-green">₹${Number(u.walletBalance || 0).toFixed(2)}</span><br/>
+            <span class="muted">${Math.round(u.coinBalance || 0)} Coins</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("userSearch").oninput = renderUsers;
+
+    function renderUsers() {
+      const q = (document.getElementById("userSearch").value || "").trim().toLowerCase();
+      const filtered = allUsers.filter(u =>
+        !q || (u.name||"").toLowerCase().includes(q) || (u.email||"").toLowerCase().includes(q) || (u.uniqueUserId||"").toLowerCase().includes(q)
+      );
+      const el = document.getElementById("usersList");
+      if (!filtered.length) { el.innerHTML = "<div class='card muted'>No matching users.</div>"; return; }
+      el.innerHTML = filtered.map(u => `
+        <div class="card">
+          <div class="row" style="margin-bottom:8px;">
+            <div>
+              <strong>${esc(u.name || "Earner")}</strong>
+              <span class="pill ${u.isBlocked ? 'pill-red' : 'pill-green'}">${u.isBlocked ? 'BLOCKED' : 'ACTIVE'}</span>
+              <div class="muted">${esc(u.uniqueUserId || "")} • ${esc(u.email || "")}</div>
+            </div>
+            <div style="text-align:right;">
+              <strong style="color:var(--navy);font-size:16px;">₹${Number(u.walletBalance||0).toFixed(2)}</strong>
+              <div class="muted">${Math.round(u.coinBalance||0)} Coins • 🔥${u.checkInStreak||0}d</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm btn-green" onclick="giveBonus('${u.id}')">+100 Coins Bonus</button>
+            <button class="btn btn-sm ${u.isBlocked ? 'btn-outline' : 'btn-red'}" onclick="toggleBlock('${u.id}', ${!!u.isBlocked})">${u.isBlocked ? 'Unblock' : 'Block User'}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.toggleBlock = async (uid, currentlyBlocked) => {
+      await updateDoc(doc(db, "users", uid), { isBlocked: !currentlyBlocked, updatedAt: serverTimestamp() });
+      showToast(currentlyBlocked ? "User unblocked" : "User blocked");
+    };
+
+    window.giveBonus = async (uid) => {
+      await updateDoc(doc(db, "users", uid), { coinBalance: increment(100), walletBalance: increment(1), totalEarnings: increment(1), updatedAt: serverTimestamp() });
+      showToast("+100 Coins (₹1) added to user!");
+    };
+
+    document.getElementById("taskForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const type = document.getElementById("tType").value;
+      const rewardInr = Number(document.getElementById("tReward").value);
+      const qs = document.getElementById("tQuestions").value.split("\n").map(s => s.trim()).filter(Boolean);
+      await addDoc(collection(db, "tasks"), {
+        title: document.getElementById("tTitle").value.trim(),
+        description: document.getElementById("tDesc").value.trim(),
+        type,
+        rewardAmount: rewardInr,
+        rewardCoins: Math.round(rewardInr * 100),
+        actionUrl: document.getElementById("tUrl").value.trim(),
+        surveyQuestions: qs,
+        isActive: true,
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      document.getElementById("tReward").value = "5";
+      showToast("Task published live to Android app!");
+    };
+
+    document.getElementById("seedTasksBtn").onclick = async () => {
+      const samples = [
+        { title: "UPI & Shopping Preference Survey", description: "Answer 2 quick questions to earn 500 Coins (₹5).", type: "SURVEY", rewardAmount: 5, rewardCoins: 500, surveyQuestions: ["Which UPI app do you use most (PhonePe, GPay, Paytm)?", "How often do you shop online every month?"], isActive: true },
+        { title: "General Knowledge Mini Quiz", description: "Quick India GK check for 300 Coins (₹3).", type: "QUIZ", rewardAmount: 3, rewardCoins: 300, surveyQuestions: ["What is the capital of India?", "How many Coins equal ₹1 in EarnPro?"], isActive: true },
+        { title: "App Feedback Survey", description: "Share 1 suggestion to improve EarnPro and get 200 Coins (₹2).", type: "SURVEY", rewardAmount: 2, rewardCoins: 200, surveyQuestions: ["What feature do you like most in EarnPro?"], isActive: true }
+      ];
+      for (const s of samples) {
+        await addDoc(collection(db, "tasks"), { ...s, createdAt: serverTimestamp() });
+      }
+      showToast("3 sample tasks added! Check your Android app now.");
+    };
+
+    function renderTasks() {
+      const el = document.getElementById("tasksList");
+      if (!allTasks.length) { el.innerHTML = "<div class='card muted'>No tasks yet. Create one above or tap 'Add 3 Sample Tasks' on Home!</div>"; return; }
+      el.innerHTML = allTasks.map(t => `
+        <div class="card">
+          <div class="row">
+            <div>
+              <span class="pill pill-blue">${esc(t.type || "TASK")}</span>
+              <strong style="margin-left:6px;">${esc(t.title)}</strong>
+              <div class="muted" style="margin-top:4px;">${esc(t.description || "")}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="pill pill-gold">+₹${Number(t.rewardAmount||0).toFixed(0)}</span>
+              <button class="btn btn-sm btn-red" style="margin-left:6px;" onclick="delTask('${t.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.delTask = async (id) => {
+      if (!confirm("Delete this task?")) return;
+      await deleteDoc(doc(db, "tasks", id));
+      showToast("Task deleted");
+    };
+
+    function renderWithdrawals() {
+      const el = document.getElementById("withdrawalsList");
+      if (!allWithdrawals.length) { el.innerHTML = "<div class='card muted'>No withdrawal requests yet.</div>"; return; }
+      el.innerHTML = allWithdrawals.map(w => {
+        const upi = w.payoutDetails?.upiId || "";
+        const amt = Number(w.amount || 0).toFixed(2);
+        const upiLink = upi ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(w.userName || "EarnProUser")}&am=${amt}&cu=INR&tn=${encodeURIComponent("EarnPro Payout " + (w.withdrawalId || w.id))}` : "";
+        const badge = w.status === "PAID" || w.status === "COMPLETED" ? "pill-green" : (w.status === "REJECTED" ? "pill-red" : "pill-gold");
+        return `
+          <div class="card">
+            <div class="row" style="margin-bottom:8px;">
+              <div>
+                <strong>${esc(w.userName || "User")}</strong> <span class="muted">(${esc(w.uniqueUserId || "")})</span><br/>
+                <span class="muted">${esc(w.method || "UPI")}: <b>${esc(upi || JSON.stringify(w.payoutDetails || {}))}</b></span>
+              </div>
+              <div style="text-align:right;">
+                <strong style="font-size:18px;color:var(--navy);">₹${amt}</strong><br/>
+                <span class="pill ${badge}">${esc(w.status || "PENDING")}</span>
+              </div>
+            </div>
+            ${w.status === "PENDING" ? `
+              <div class="row">
+                ${upiLink ? `<a href="${upiLink}" class="btn btn-sm btn-purple">📱 Pay via PhonePe / UPI</a>` : ""}
+                <button class="btn btn-sm btn-green" onclick="approveWithdrawal('${w.id}','${w.uid}',${amt})">✓ Mark Paid (UTR)</button>
+                <button class="btn btn-sm btn-red" onclick="rejectWithdrawal('${w.id}','${w.uid}',${amt})">✕ Reject & Refund</button>
+              </div>
+            ` : `<div class="muted">Ref/Note: ${esc(w.payoutReference || w.adminNote || "-")}</div>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.approveWithdrawal = async (wId, uid, amt) => {
+      const utr = prompt("Enter PhonePe / UPI UTR Transaction ID:");
+      if (!utr) return;
+      await runTransaction(db, async (tx) => {
+        tx.update(doc(db, "withdrawals", wId), { status: "PAID", payoutReference: utr, updatedAt: serverTimestamp() });
+        tx.update(doc(db, "users", uid), { pendingWithdrawals: increment(-amt), totalWithdrawn: increment(amt), updatedAt: serverTimestamp() });
+      });
+      showToast("Withdrawal marked PAID!");
+    };
+
+    window.rejectWithdrawal = async (wId, uid, amt) => {
+      const reason = prompt("Rejection reason:") || "Rejected by admin";
+      const coins = Math.round(amt * 100);
+      await runTransaction(db, async (tx) => {
+        tx.update(doc(db, "withdrawals", wId), { status: "REJECTED", adminNote: reason, updatedAt: serverTimestamp() });
+        tx.update(doc(db, "users", uid), { pendingWithdrawals: increment(-amt), walletBalance: increment(amt), coinBalance: increment(coins), updatedAt: serverTimestamp() });
+      });
+      showToast("Withdrawal rejected & Coins refunded!");
+    };
+
+    document.getElementById("configForm").onsubmit = async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "appConfig", "settings"), {
+        coinsPerRupee: Number(document.getElementById("cCoinsPerRupee").value),
+        minWithdrawalAmount: Number(document.getElementById("cMinWithdraw").value),
+        adRewardCoins: Number(document.getElementById("cAdCoins").value),
+        referralRewardCoins: Number(document.getElementById("cRefCoins").value),
+        dailyAdLimit: Number(document.getElementById("cAdLimit").value),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      showToast("Settings saved live!");
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
