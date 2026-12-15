@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>EarnPro Admin Panel</title>
+  <title>RupiyaMint Admin Panel</title>
   <style>
     :root {
       --navy: #0B1E3D;
@@ -423,12 +423,12 @@
 
     document.getElementById("seedTasksBtn").onclick = async () => {
       const samples = [
-        { title: "India GK & EarnPro Quiz", description: "Answer both MCQ questions correctly to earn 300 Coins (₹3). Wrong answers give 0 Coins!", type: "QUIZ", rewardAmount: 3, rewardCoins: 300, quizQuestions: [
+        { title: "India GK & RupiyaMint Quiz", description: "Answer both MCQ questions correctly to earn 300 Coins (₹3). Wrong answers give 0 Coins!", type: "QUIZ", rewardAmount: 3, rewardCoins: 300, quizQuestions: [
           { question: "What is the capital of India?", options: ["Mumbai", "New Delhi", "Kolkata", "Chennai"], correctIndex: 1 },
-          { question: "How many Coins equal ₹1 in EarnPro?", options: ["10 Coins", "50 Coins", "100 Coins", "500 Coins"], correctIndex: 2 }
+          { question: "How many Coins equal ₹1 in RupiyaMint?", options: ["10 Coins", "50 Coins", "100 Coins", "500 Coins"], correctIndex: 2 }
         ], isActive: true },
         { title: "UPI & Shopping Preference Survey", description: "Write genuine answers (min 2 real words) to earn 500 Coins (₹5).", type: "SURVEY", rewardAmount: 5, rewardCoins: 500, surveyQuestions: ["Which UPI app do you prefer and why?", "What do you buy most often online?"], isActive: true },
-        { title: "App Feedback Survey", description: "Share a real suggestion to improve EarnPro for 200 Coins (₹2).", type: "SURVEY", rewardAmount: 2, rewardCoins: 200, surveyQuestions: ["Which feature do you like most in EarnPro and why?"], isActive: true }
+        { title: "App Feedback Survey", description: "Share a real suggestion to improve RupiyaMint for 200 Coins (₹2).", type: "SURVEY", rewardAmount: 2, rewardCoins: 200, surveyQuestions: ["Which feature do you like most in RupiyaMint and why?"], isActive: true }
       ];
       for (const s of samples) {
         await addDoc(collection(db, "tasks"), { ...s, createdAt: serverTimestamp() });
@@ -479,7 +479,7 @@
       el.innerHTML = depHtml + allWithdrawals.map(w => {
         const upi = w.payoutDetails?.upiId || "";
         const amt = Number(w.amount || 0).toFixed(2);
-        const upiLink = upi ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(w.userName || "EarnProUser")}&am=${amt}&cu=INR&tn=${encodeURIComponent("EarnPro Payout " + (w.withdrawalId || w.id))}` : "";
+        const upiLink = upi ? `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(w.userName || "RupiyaMintUser")}&am=${amt}&cu=INR&tn=${encodeURIComponent("RupiyaMint Payout " + (w.withdrawalId || w.id))}` : "";
         const badge = w.status === "PAID" || w.status === "COMPLETED" ? "pill-green" : (w.status === "REJECTED" ? "pill-red" : "pill-gold");
         return `
           <div class="card">
