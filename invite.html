@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>You're Invited to EarnPro!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(155deg, #071633 0%, #0B1E3D 55%, #16376B 100%); color: #0F172A;
+    }
+    .card {
+      background: #fff; border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 400px;
+      text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.35);
+    }
+    .logo {
+      width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, #10B981, #059669); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900;
+      box-shadow: 0 10px 24px rgba(16,185,129,.35);
+    }
+    h1 { font-size: 24px; color: #0B1E3D; font-weight: 800; margin-bottom: 6px; }
+    h1 span { color: #10B981; }
+    .sub { color: #64748B; font-size: 14px; line-height: 1.45; margin-bottom: 20px; }
+    .code-box {
+      background: #F1F5F9; border: 2px dashed #0B1E3D; border-radius: 16px; padding: 14px;
+      margin-bottom: 18px;
+    }
+    .code-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #64748B; font-weight: 700; }
+    .code-val { font-size: 26px; font-weight: 900; color: #0B1E3D; letter-spacing: 2px; margin: 6px 0 10px; }
+    .btn {
+      display: block; width: 100%; padding: 14px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none;
+      transition: transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-copy { background: #0B1E3D; color: #fff; font-size: 13px; padding: 10px; border-radius: 10px; }
+    .btn-dl { background: linear-gradient(135deg, #10B981, #059669); color: #fff; margin-bottom: 14px; box-shadow: 0 8px 20px rgba(16,185,129,.35); }
+    .steps { text-align: left; background: #F8FAFC; border-radius: 14px; padding: 14px; font-size: 13px; color: #334155; }
+    .steps li { margin: 6px 0 6px 18px; }
+    .note { font-size: 11px; color: #94A3B8; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">₹</div>
+    <h1>Join <span>EarnPro</span></h1>
+    <p class="sub">Complete genuine tasks, surveys, quizzes & daily check-ins to earn Coins redeemable via UPI / PhonePe.</p>
+
+    <div class="code-box">
+      <div class="code-label">Friend's Referral Code</div>
+      <div class="code-val" id="refCode">EARNPRO</div>
+      <button class="btn btn-copy" id="copyBtn" onclick="copyCode()">📋 Copy Referral Code</button>
+    </div>
+
+    <a href="./EarnPro.apk" download class="btn btn-dl">⬇️ Download EarnPro App (Android)</a>
+
+    <ol class="steps">
+      <li>Tap <b>Download EarnPro App</b> and install the APK.</li>
+      <li>Create your free account inside the app.</li>
+      <li>Paste referral code <b id="refInline">EARNPRO</b> during signup to unlock your referral bonus!</li>
+    </ol>
+    <p class="note">Rewards depend on verified task completion. EarnPro does not guarantee fixed income.</p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const ref = (params.get("ref") || "EARNPRO").trim().toUpperCase();
+    document.getElementById("refCode").textContent = ref;
+    document.getElementById("refInline").textContent = ref;
+    function copyCode() {
+      navigator.clipboard?.writeText(ref);
+      const b = document.getElementById("copyBtn");
+      b.textContent = "✅ Code Copied: " + ref;
+      setTimeout(() => b.textContent = "📋 Copy Referral Code", 2500);
+    }
+  </script>
+</body>
+</html>
